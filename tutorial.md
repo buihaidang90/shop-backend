@@ -8,7 +8,7 @@
 ## cài đặt nestjs cli (công cụ dòng lệnh thao tác với nestjs)
 npm install -g @nestjs/cli
 # hoặc cài đặt chính xác phiên bản
-<!-- npm i -g --exact @nestjs/cli@11.0.10 -->
+npm i -g --exact @nestjs/cli@11.0.10
 
 ## cài đặt gói bcrypt
 # bcrypt: gói thư viện để hash & compare password
@@ -59,7 +59,7 @@ npm i oracledb <!-- Oracle -->
 npm i class-validator class-transformer
 <!-- npm i --exact class-validator@0.14.2 class-transformer@0.5.1 -->
 # thư viện thao tác với dto khi validate nếu cần thiết (https://www.npmjs.com/package/@nestjs/mapped-types)
-<!-- npm i @nestjs/mapped-types (2.1.0) -->
+npm i @nestjs/mapped-types <!-- (2.1.0) -->
 
 ## cài đặt gói passport (hộ chiếu xác thực)
 # passport: middleware xác thực thông qua một bộ plugin mở rộng được gọi là strategies.
@@ -102,9 +102,9 @@ lúc này ta muốn thêm [api/v1] vào trước 2 endpoint [auth/login] & [user
 (hoặc trường hợp muốn triển khai tính năng mới đến một số ít người dùng)
 cách tiến hành: trong file [main.ts], trong function bootstrap(), bên dưới dòng NestFactory.create(AppModule),
 thêm dòng sau
-<!--
+
 app.setGlobalPrefix('api/v1', { exclude: ['', 'health'] }); // Excludes /health from the global prefix
--->
+
 trong đó:
 [api/v1] là prefix muốn thêm
 trong [exclude] là path muốn loại trừ
@@ -145,7 +145,7 @@ trong file launch.json vừa được tạo ra, copy và paste đoạn code cấ
 
 Từ lúc này trở đi, có thể chạy app bằng chức năng Start Debugging trong menu Run của VS Code,
 hoặc trong Run and Debug panel, hoặc phím F5.
-<!-- file launch.json sẽ được lưu tại project-name/.vscode/launch.json -->
+(file launch.json sẽ được lưu tại project-name/.vscode/launch.json)
 
 
 <!-- ##################################################################################################### -->
@@ -155,7 +155,7 @@ hoặc trong Run and Debug panel, hoặc phím F5.
 ## tạo file .env và nội dung
 tại thư mục gốc của ứng dụng, tạo file với tên .env (ko có phần mở rộng),
 nội dung có thể tương tự như bên dưới
-<!--
+
 # Configuration for develoment environment
 
 # Application Settings
@@ -179,7 +179,7 @@ DB_NAME=ShopData
 API_KEY=your_secret_api_key_here
 JWT_SECRET='d9389834-5c98-4394-a08b-3ca360fc7443'
 JWT_EXPIRE=60m # s=second, m=minute, h=hour, d=day
--->
+
 (*) nhớ thêm [.env] vào file .gitignore, để khi push code lên github, nó sẽ bỏ qua file .env,
 để tránh làm lộ các thông tin quan trọng như cấu hình db, hệ thống.
 
@@ -192,7 +192,7 @@ file db.config.ts: dùng để lưu cấu hình database
 (có thể viết chung 1 file cấu hình cũng đc, ko cần tách file như hd)
 
 nội dung file [app.config.ts]
-<!--
+
 import * as process from 'node:process';
 import { registerAs } from '@nestjs/config';
 const appConfig = () => ({
@@ -207,10 +207,10 @@ const appConfig = () => ({
     jwtexpire: process.env.JWT_EXPIRE || '60m', // s=second, m=minute, h=hour, d=day
 });
 export default registerAs('app', appConfig);
--->
+
 
 nội dung file [db.config.ts]
-<!--
+
 import * as process from 'node:process';
 import { registerAs } from '@nestjs/config';
 const dbConfig = () => ({
@@ -225,7 +225,7 @@ const dbConfig = () => ({
         encrypt: false, // MSSQL-specific option
     },
 export default registerAs('db', dbConfig);
--->
+
 (*) các key theo sau [process.env.] chính là các key đã định nghĩa trong file [.env],
 nếu trong file .env ko có những key này, thì sẽ trả về giá trị sau dấu [||] hoặc undifined
 
@@ -235,50 +235,55 @@ ta sẽ nạp (load) tất cả cấu hình vào ứng dụng ở chế độ to
 để có thể truy cập các config ở bất kỳ đâu trong ứng dụng.
 
 trong file [app.module.ts], trong phần [imports] thêm vào đoạn code sau
-<!--
+
 ConfigModule.forRoot({
     isGlobal: true,  // Makes config accessible throughout the application
     load:[appConfig, dbConfig],
 }),
--->
+
 
 import các thành phần cần thiết
-<!--
+
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import appConfig from "./configs/app.config";
 import dbConfig from "./configs/db.config";
--->
+
 
 ## cách đọc cấu hình
 tại file module/controller/service cần lấy/đọc cấu hình,
 trong hàm [constructor], thêm service của ConfigService
-<!-- constructor(private readonly configService: ConfigService) {} -->
+constructor(private readonly configService: ConfigService) {}
 
 lấy/đọc cấu hình tương ứng với key đã định nghĩa
 đọc trực tiếp từ file [.env] (cách A)
-<!--
+
 console.log('Host >>', this.configService.get<string>('DB_HOST'));
 console.log('Port >>', this.configService.get<number>('DB_PORT'));
--->
+
 (DB_HOST & DB_PORT là những key đã định nghĩa trong file .env)
 
 đọc từ file [*.config.ts] (cách B)
-<!--
+
 console.log('Host >>', this.configService.get<string>('db.host'));
 console.log('Port >>', this.configService.get<number>('db.port'));
--->
+
 (host & port là những key đã định nghĩa trong file *.config.ts
 tiền tố db là namespace đã export trong hàm registerAs)
 
 ## cách đọc file cấu hình trong file main.ts
 
 import thư viện ConfigService để load file cấu hình
-<!-- import { ConfigService } from '@nestjs/config'; -->
+
+import { ConfigService } from '@nestjs/config';
+
 trong function bootstrap(), bên dưới dòng NestFactory.create(AppModule), thêm dòng sau
-<!-- const configService = app.get(ConfigService); -->
+
+const configService = app.get(ConfigService);
+
 để đọc/lấy cấu hình đã định nghĩa, ta sử dụng đối tượng configService đã khai báo ở bước trên
-<!-- let port = configService.get<number>('app.port'); -->
+
+let port = configService.get<number>('app.port');
 
 ## lưu ý quan trọng với file .env
 tên file phải là [.env], nếu khác, nestjs sẽ ko hiểu.
@@ -303,7 +308,7 @@ có 2 cách để cấu hình nodemailer,
 
 ## cách cấu hình 1:
 tạo Module [mail] như 1 module bình thường khác, và thêm code như bên dưới
-<!--
+
 import { Module } from '@nestjs/common';
 import { MailService } from './mail.service';
 import { MailerModule } from '@nestjs-modules/mailer';
@@ -343,7 +348,7 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handleba
   exports: [MailService], // 👈 export for DI (Dependency Injection) to import at AppModule
 })
 export class MailModule {}
--->
+
 sau khi tạo module [mail], trong file [app.module.ts], trong phần [import], thêm class [MailModule] tương tự những module khác
 
 ## cách cấu hình 2:
@@ -357,7 +362,7 @@ trong đó:
 
 ## cách thực hiện gửi mail
 tạo file [mail.service.ts] để viết service gửi mail, thêm code như bên dưới
-<!--
+
 import { Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 
@@ -381,7 +386,7 @@ export class MailService {
         });
     }
 }
--->
+
 để gửi mail, ta tiến hành import service và gọi method của service như bình thường
 
 <!-- ##################################################################################################### -->
@@ -392,7 +397,7 @@ nestjs chỉ copy những file [.ts] hoặc [.d.ts],
 những loại file còn lại sẽ bị bỏ qua, vd template Handlebars
 để báo cho nestjs biết, ta cần copy những asset nào,
 ta sẽ phải định nghĩa những file/folder đó trong config của [compilerOptions] trong file [nest-cli.json]
-<!--
+
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
@@ -406,7 +411,7 @@ ta sẽ phải định nghĩa những file/folder đó trong config của [compi
     "watchAssets": true // 🤖 thực hiện copy [assets] mỗi khi run/build ứng dụng
   }
 }
--->
+
 trong đó:
 path trong [assets] là đường dẫn tính từ [sourceRoot] (chính là [src])
 
